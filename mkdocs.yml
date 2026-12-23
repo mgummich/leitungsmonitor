@@ -1,5 +1,8 @@
 site_name: "Leitungsmonitor · O₂ Kabel & DS-Lite"
 site_description: "Persönlicher, abhängigkeitsfreier Langzeitmonitor zur Störungsdiagnose an einem O₂-Kabelanschluss mit FRITZ!Box und DS-Lite."
+site_url: "https://mgummich.github.io/leitungsmonitor/"
+repo_url: "https://github.com/mgummich/leitungsmonitor"
+repo_name: "mgummich/leitungsmonitor"
 docs_dir: docs
 site_dir: site
 

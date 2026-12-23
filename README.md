@@ -16,13 +16,15 @@ DS-Lite-/AFTR-Engpässen und DNS-Aussetzern an einem **O₂-Kabelanschluss mit F
 
 ---
 
-## Dokumentation (GitHub Pages)
+## Dokumentation & Live-Demo (GitHub Pages)
 
-Die ausführliche Dokumentation (Installationsanleitung für Ubuntu & macOS, Praxishandbuch zur
-DS-Lite-Störungsdiagnose, Webhook-/Prometheus-Rezepte, Architektur-Referenz sowie eine **interaktive Live-Demo**
-des Dashboards) liegt im Ordner [`docs/`](docs/index.md) und wird automatisch über **GitHub Pages** bereitgestellt.
+- **Dokumentation:** **https://mgummich.github.io/leitungsmonitor/**
+- **Interaktive Dashboard-Demo:** **https://mgummich.github.io/leitungsmonitor/assets/demo.html**
 
-- **GitHub Pages aktivieren:** Im GitHub-Repository unter *Settings → Pages → Build and deployment → Source* die Option **GitHub Actions** auswählen. Jeder Push auf `main` baut und veröffentlicht die Dokumentation automatisch über [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+Die vollständige Dokumentation (Installationsanleitung für Ubuntu & macOS, Praxishandbuch zur
+DS-Lite-Störungsdiagnose, Webhook-/Prometheus-Rezepte und Architektur-Referenz) liegt im Ordner
+[`docs/`](docs/index.md) und wird bei jedem Push auf `main` automatisch über
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) veröffentlicht.
 
 ---
 
