@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Tests, Syntax & Strict Docs Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run offline unit tests (warnings as errors)
+        run: |
+          python -W error -m unittest -v
+          python -m py_compile monitor.py test_monitor.py
+
+      - name: Validate shell scripts and inline JavaScript
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
+          bash -n start.sh
+          zsh -n Start.command
+          python -c "
+          import pathlib, re, subprocess
+          for path in ('index.html', 'docs/assets/demo.html'):
+              html = pathlib.Path(path).read_text(encoding='utf-8')
+              js = re.search(r'<script>(.*)</script>', html, re.S).group(1)
+              subprocess.run(['node', '--check'], input=js, text=True, check=True)
+          "
+
+      - name: Verify strict MkDocs build
+        run: |
+          pip install --quiet "mkdocs-material>=9.5,<10"
+          mkdocs build --strict

@@ -1,0 +1,62 @@
+site_name: "Leitungsmonitor · O₂ Kabel & DS-Lite"
+site_description: "Persönlicher, abhängigkeitsfreier Langzeitmonitor zur Störungsdiagnose an einem O₂-Kabelanschluss mit FRITZ!Box und DS-Lite."
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: "In den Dunkelmodus wechseln"
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: "In den Hellmodus wechseln"
+
+plugins:
+  - search:
+      lang: de
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - "Übersicht & Hintergrund": index.md
+  - "Installation & Betrieb": installation.md
+  - "DS-Lite Störungsdiagnose": diagnose.md
+  - "Konfiguration, Webhooks & Metriken": konfiguration.md
+  - "Architektur, Sicherheit & API": architektur.md
+  - "Interaktive Live-Demo": assets/demo.html

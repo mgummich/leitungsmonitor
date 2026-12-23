@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Demo · Leitungsmonitor (O₂ Kabel / DS-Lite)</title>
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --card: #ffffff;
+      --border: #d6e0e5;
+      --border-subtle: #edf1f3;
+      --text: #142838;
+      --muted: #516678;
+      --track-bg: #e6edf1;
+      --grid: #e3ebef;
+      --axis: #607386;
+      --th-bg: #f4f7f9;
+      --btn-bg: #ffffff;
+      --btn-border: #cbd9df;
+      --btn-hover: #9ab3bd;
+      --accent: #087e76;
+      --demo-bg: #e3f5f3;
+      --demo-border: #9bd6cf;
+      --demo-text: #075953;
+      --tip-bg: #142838;
+      --ok-text: #087e76;
+      --warn-text: #b86e00;
+      --err-text: #be3d3d;
+      --shadow: 0 3px 6px rgba(25, 57, 87, 0.03);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e171f;
+        --card: #15222e;
+        --border: #243748;
+        --border-subtle: #1e3040;
+        --text: #e6eef4;
+        --muted: #93a8ba;
+        --track-bg: #203242;
+        --grid: #223546;
+        --axis: #8ea4b8;
+        --th-bg: #1a2a38;
+        --btn-bg: #182735;
+        --btn-border: #2b4155;
+        --btn-hover: #466682;
+        --accent: #0b9a8f;
+        --demo-bg: #102b2a;
+        --demo-border: #1e5753;
+        --demo-text: #8ce7dc;
+        --tip-bg: #091016;
+        --ok-text: #22c3ae;
+        --warn-text: #f6b749;
+        --err-text: #f26d75;
+        --shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e171f;
+      --card: #15222e;
+      --border: #243748;
+      --border-subtle: #1e3040;
+      --text: #e6eef4;
+      --muted: #93a8ba;
+      --track-bg: #203242;
+      --grid: #223546;
+      --axis: #8ea4b8;
+      --th-bg: #1a2a38;
+      --btn-bg: #182735;
+      --btn-border: #2b4155;
+      --btn-hover: #466682;
+      --accent: #0b9a8f;
+      --demo-bg: #102b2a;
+      --demo-border: #1e5753;
+      --demo-text: #8ce7dc;
+      --tip-bg: #091016;
+      --ok-text: #22c3ae;
+      --warn-text: #f6b749;
+      --err-text: #f26d75;
+      --shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      padding: 24px 4% 32px;
+      max-width: 1320px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--demo-bg);
+      border: 1px solid var(--demo-border);
+      color: var(--demo-text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .demo-banner a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    header, nav, .flex, .legend, .controls, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header { margin-bottom: 22px; }
+    header svg { width: 48px; flex-shrink: 0; }
+    h1, h2 { margin: 0; letter-spacing: -0.04em; }
+    h1 { font-size: 27px; }
+    h2 { font-size: 19px; }
+    small, .legend, #live, footer { font-size: 12px; color: var(--muted); }
+    small { display: block; }
+    .header-right { margin-left: auto; }
+    .nav-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, select {
+      cursor: pointer;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      border-radius: 7px;
+      padding: 8px 13px;
+      font: inherit;
+      color: var(--text);
+      font-weight: 550;
+    }
+    select { padding: 5px 10px; font-size: 12px; font-weight: 500; }
+    .pill-btn { padding: 4px 10px; font-size: 12px; border-radius: 999px; }
+    button:hover, select:hover { border-color: var(--btn-hover); }
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    nav { gap: 6px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    section {
+      margin: 18px 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+    }
+    .flex { justify-content: space-between; margin-bottom: 14px; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--c);
+      border-radius: 3px;
+      margin-right: 6px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 175px 1fr 150px;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 0;
+    }
+    .row > div:last-child { text-align: right; min-width: 0; }
+    .row > div:last-child small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    canvas { width: 100%; display: block; cursor: crosshair; }
+    .row canvas { height: 20px; background: var(--track-bg); border-radius: 4px; }
+    #chart { height: 190px; }
+
+    #tip {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      background: var(--tip-bg);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 14px;
+      border-radius: 8px;
+      white-space: pre-line;
+      font-size: 12px;
+      line-height: 1.7;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      max-width: min(92vw, 480px);
+    }
+
+    .table-wrap { overflow: auto; max-height: 380px; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    td, th { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    th { position: sticky; top: 0; font-size: 12px; background: var(--th-bg); color: var(--muted); }
+    footer { margin-bottom: 20px; }
+
+    @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px) {
+      body { padding: 16px 3%; }
+      section { padding: 14px; }
+      .kpis { grid-template-columns: 1fr; gap: 10px; }
+      .row { grid-template-columns: 1fr auto; gap: 5px; }
+      .row canvas { grid-row: 2; grid-column: 1 / 3; height: 14px; }
+      .header-right, .nav-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+      button { padding: 7px 9px; font-size: 13px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <span><strong>Interaktive Live-Demo:</strong> Simulierte Messdaten eines typischen O₂-DS-Lite-/AFTR-Engpasses hinter einer FRITZ!Box (kein Live-Backend erforderlich).</span>
+    <a href="../">← Zurück zur Dokumentation</a>
+  </div>
+
+  <header>
+    <svg viewBox="0 0 52 46" fill="none" stroke="#07887f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 24H15L22 5L31 41L37 24H49"/>
+    </svg>
+    <div>
+      <small>O₂ KABEL / DS-LITE · DEMO</small>
+      <h1>Leitungsmonitor</h1>
+    </div>
+    <div class="header-right">
+      <div id="live">Simulierte Vorschau</div>
+      <button type="button" id="theme-btn" class="pill-btn">◐ Design</button>
+    </div>
+  </header>
+
+  <nav aria-label="Zeitraum">
+    <button type="button" class="range-btn" value="1" aria-pressed="true">1 Std.</button>
+    <button type="button" class="range-btn" value="6" aria-pressed="false">6 Std.</button>
+    <button type="button" class="range-btn" value="24" aria-pressed="false">24 Std.</button>
+    <button type="button" class="range-btn" value="168" aria-pressed="false">7 Tage</button>
+    <button type="button" class="range-btn" value="720" aria-pressed="false">30 Tage</button>
+    <div class="nav-actions">
+      <button type="button" id="report-btn">📋 Störungsbericht</button>
+    </div>
+  </nav>
+
+  <div class="kpis" aria-label="Kennzahlen">
+    <div class="kpi"><div class="kpi-label">IPv4 / DS-Lite</div><div class="kpi-value" id="kpi-v4-val">–</div><div class="kpi-sub" id="kpi-v4-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">IPv6 Nativ</div><div class="kpi-value" id="kpi-v6-val">–</div><div class="kpi-sub" id="kpi-v6-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">DS-Lite-Engpass</div><div class="kpi-value" id="kpi-ds-val">–</div><div class="kpi-sub" id="kpi-ds-sub"></div></div>
+    <div class="kpi"><div class="kpi-label">O₂ DNS &amp; AFTR</div><div class="kpi-value" id="kpi-dns-val">–</div><div class="kpi-sub" id="kpi-dns-sub"></div></div>
+  </div>
+
+  <section>
+    <div class="flex">
+      <h2>Erreichbarkeit</h2>
+      <div class="legend">
+        <span style="--c:#099a87">OK</span>
+        <span style="--c:#f4ac31">Verlust</span>
+        <span style="--c:#e84f58">Fehler</span>
+        <span style="--c:#909fb0">Nicht messbar</span>
+      </div>
+    </div>
+    <div id="tracks"></div>
+    <small id="range"></small>
+  </section>
+
+  <section>
+    <div class="flex">
+      <h2>Antwortzeit <small style="display:inline">in ms</small></h2>
+      <div class="legend">
+        <span style="--c:#3463ee">IPv4</span>
+        <span style="--c:#099a87">IPv6</span>
+        <span id="dns-legend-1" style="--c:#d97706" hidden>DNS 1</span>
+        <span id="dns-legend-2" style="--c:#8b5cf6" hidden>DNS 2</span>
+        <button type="button" id="dns-toggle" class="pill-btn" aria-pressed="false">+ DNS-Latenz</button>
+      </div>
+    </div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section>
+    <div class="flex">
+      <h2>Ereignisse</h2>
+      <div class="controls">
+        <select id="filter-target" aria-label="Messpunkt filtern">
+          <option value="">Alle Messpunkte</option>
+        </select>
+        <select id="filter-kind" aria-label="Befundart filtern">
+          <option value="">Alle Befunde</option>
+          <option value="fail">Nur Fehler</option>
+          <option value="loss">Nur Paketverlust</option>
+          <option value="aftr">AFTR-Wechsel</option>
+        </select>
+        <small id="count"></small>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Erstmals</th>
+            <th scope="col">Zuletzt</th>
+            <th scope="col">Messpunkt</th>
+            <th scope="col">Befund</th>
+            <th scope="col">Proben</th>
+          </tr>
+        </thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer id="info"></footer>
+  <div id="tip" hidden></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const COLORS = ["#099a87", "#909fb0", "#f4ac31", "#e84f58"];
+    const SERIES_COLORS = { 1: "#3463ee", 2: "#099a87", 3: "#d97706", 4: "#8b5cf6" };
+    const LABELS = ["FRITZ!Box", "Internet IPv4", "Internet IPv6", "AFTR · DNS 1", "AFTR · DNS 2"];
+    const TARGETS = ["10.10.10.1", "1.1.1.1", "2606:4700:4700::1111", "2a01:c30::531", "2a01:c30::530"];
+    const HOST = "b-vulk.bsr.telefonica.de";
+    const rank = s => s === "OK" ? 0 : (s === "Keine Route" || s === "Messfehler") ? 1 : s === "Verlust" ? 2 : 3;
+
+    const fmtFull = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const fmtTime = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const fmtDate = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit" });
+    const fmtNum1 = new Intl.DateTimeFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtPct = new Intl.DateTimeFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const stamp = t => fmtFull.format(new Date(t * 1000));
+
+    let hours = 1;
+    let showDns = false;
+    let data = null;
+    let allEvents = [];
+    let latestReportText = "";
+    let resizeRaf = 0;
+
+    function isDark() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      if (explicit) return explicit === "dark";
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function syncThemeBtn() { $("theme-btn").textContent = isDark() ? "☀ Hell" : "☾ Dunkel"; }
+    syncThemeBtn();
+    $("theme-btn").onclick = () => {
+      document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+      syncThemeBtn();
+      draw();
+    };
+
+    // Deterministic pseudo-random generator so demo charts look realistic and consistent.
+    function prng(seed) {
+      let x = Math.sin(seed * 12.9898) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function buildSimulatedData(h) {
+      const step = h >= 720 ? 120 : h >= 168 ? 60 : 15;
+      const now = Math.floor(Date.now() / 1000 / 15) * 15;
+      const start = now - h * 3600;
+      const rows = [];
+
+      for (let t = start; t <= now; t += step) {
+        const rel = (t - start) / (h * 3600);
+        const r1 = prng(t * 0.13);
+        const r2 = prng(t * 0.29 + 7);
+        const r3 = prng(t * 0.71 + 19);
+
+        const router = ["OK", +(0.8 + r1 * 0.5).toFixed(2), 0, ""];
+        const ipv6 = ["OK", +(12.6 + r2 * 2.8).toFixed(2), 0, ""];
+
+        // Simulate DS-Lite / AFTR congestion windows around 35..44% and 74..80% of the window.
+        const inCongestionA = rel >= 0.35 && rel <= 0.43;
+        const inCongestionB = rel >= 0.74 && rel <= 0.80;
+        const aftrIp = rel < 0.76 ? "2a01:c30:2000::10" : "2a01:c30:2000::24";
+
+        let ipv4;
+        if ((inCongestionA && r3 > 0.78) || (inCongestionB && r3 > 0.72)) {
+          ipv4 = ["Timeout", null, 100, ""];
+        } else if ((inCongestionA && r3 > 0.42) || (inCongestionB && r3 > 0.38)) {
+          const loss = r3 > 0.6 ? 67 : 33;
+          ipv4 = ["Verlust", +(68 + r1 * 74).toFixed(2), loss, ""];
+        } else if (inCongestionA || inCongestionB) {
+          ipv4 = ["OK", +(44 + r1 * 52).toFixed(2), 0, ""];
+        } else {
+          ipv4 = ["OK", +(14.4 + r1 * 4.2).toFixed(2), 0, ""];
+        }
+
+        const dns1 = (inCongestionB && rel >= 0.755 && rel <= 0.765 && r2 > 0.5)
+          ? ["Timeout", null, null, ""]
+          : ["OK", Math.round(9 + r2 * 7), null, aftrIp];
+        const dns2 = ["OK", Math.round(10 + r3 * 6), null, aftrIp];
+
+        rows.push([t, [router, ipv4, ipv6, dns1, dns2]]);
+      }
+
+      return { rows, labels: LABELS, targets: TARGETS, host: HOST, step, now, total: rows.length };
+    }
+
+    function computeLatencyStats(values) {
+      if (!values.length) return null;
+      const arr = Float64Array.from(values).sort();
+      let sum = 0;
+      for (let i = 0; i < arr.length; i++) sum += arr[i];
+      return { avg: sum / arr.length, p95: arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.95))], max: arr[arr.length - 1] };
+    }
+
+    function formatDuration(seconds) {
+      if (seconds <= 0) return "0 s";
+      if (seconds < 90) return Math.round(seconds) + " s";
+      if (seconds < 5400) return fmtNum1.format(seconds / 60) + " Min.";
+      return fmtNum1.format(seconds / 3600) + " Std.";
+    }
+
+    function findSample(rows, t, step) {
+      let lo = 0, hi = rows.length - 1, idx = -1;
+      const upper = t + step * 0.25;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (rows[mid][0] <= upper) { idx = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      if (idx < 0) return null;
+      return rows[idx][0] >= t - step ? rows[idx] : null;
+    }
+
+    function setupCanvas(el, fallbackHeight, padLeft = 0, padRight = 0) {
+      const w = el.clientWidth || 300;
+      const h = el.clientHeight || fallbackHeight;
+      const dpr = window.devicePixelRatio || 1;
+      el.width = Math.round(w * dpr);
+      el.height = Math.round(h * dpr);
+      const ctx = el.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const tip = $("tip");
+      el.onpointerleave = () => { tip.hidden = true; };
+      el.onpointermove = e => {
+        if (!data) return;
+        const plotWidth = Math.max(1, w - padLeft - padRight);
+        const ratio = (e.clientX - el.getBoundingClientRect().left - padLeft) / plotWidth;
+        if (ratio < 0 || ratio > 1) { tip.hidden = true; return; }
+        const t = data.now - (1 - ratio) * hours * 3600;
+        const row = findSample(data.rows, t, data.step);
+        tip.textContent = row
+          ? stamp(row[0]) + "\n" + row[1].map(([s, m, l, a], i) =>
+              data.labels[i] + "   " + s + (m == null ? "" : " · " + m + " ms") + (l ? " · " + l + " %" : "") + (a ? " · " + a : "")
+            ).join("\n")
+          : stamp(t) + " · Keine Messung";
+        tip.hidden = false;
+        tip.style.left = Math.max(4, Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 10)) + "px";
+        tip.style.top = Math.max(4, Math.min(window.innerHeight - tip.offsetHeight - 8, e.clientY + 10)) + "px";
+      };
+      return [ctx, w, h];
+    }
+
+    function renderEventsTable() {
+      const tf = $("filter-target").value;
+      const kf = $("filter-kind").value;
+      const filtered = allEvents.filter(ev => (!tf || ev.name === tf) && (!kf || ev.kind === kf));
+      $("count").textContent = (tf || kf) ? filtered.length + " von " + allEvents.length + " Gruppen" : allEvents.length + " Gruppen";
+      const tbody = $("events");
+      tbody.replaceChildren();
+      for (const ev of filtered.slice(0, 100)) {
+        const tr = tbody.insertRow();
+        for (const c of [stamp(ev.start), stamp(ev.end), ev.name, ev.s, ev.n]) tr.insertCell().textContent = c;
+      }
+      if (!filtered.length) {
+        const cell = tbody.insertRow().insertCell();
+        cell.colSpan = 5;
+        cell.textContent = "Keine Ereignisse für diesen Filter";
+      }
+    }
+
+    function draw() {
+      if (!data) return;
+      const { rows, now, step, labels, targets, host } = data;
+      const start = now - hours * 3600;
+      const pos = t => (t - start) / (hours * 3600);
+      const lastRow = rows.at(-1);
+      const cs = getComputedStyle(document.documentElement);
+      const okColor = cs.getPropertyValue("--ok-text").trim();
+      const warnColor = cs.getPropertyValue("--warn-text").trim();
+      const errColor = cs.getPropertyValue("--err-text").trim();
+      const mutedColor = cs.getPropertyValue("--muted").trim();
+      const gridColor = cs.getPropertyValue("--grid").trim();
+      const axisColor = cs.getPropertyValue("--axis").trim();
+
+      const sel = $("filter-target");
+      if (sel.options.length === 1) {
+        for (const name of [...labels, "AFTR-Endpunkt"]) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.append(opt);
+        }
+      }
+
+      $("live").textContent = "Simulierte Messung · " + stamp(lastRow[0]);
+      $("range").textContent = stamp(start) + " – " + stamp(now) + " · " + rows.length + " Proben";
+      $("info").textContent = "Interaktive Demo für " + host + " (simulierte O₂-DS-Lite-Abendlast mit AFTR-Wechsel).";
+
+      const perTarget = labels.map(() => ({ measurable: 0, ok: 0, loss: 0, fail: 0, rtts: [] }));
+      let dsliteBottlenecks = 0;
+      let lastAftr = "";
+      const events = [];
+
+      for (const [t, v] of rows) {
+        for (let i = 0; i < labels.length; i++) {
+          const [st, ms] = v[i];
+          const r = rank(st);
+          perTarget[i].measurable++;
+          if (r === 0) perTarget[i].ok++;
+          else if (r === 2) perTarget[i].loss++;
+          else perTarget[i].fail++;
+          if (ms != null) perTarget[i].rtts.push(ms);
+        }
+        if (rank(v[0][0]) === 0 && rank(v[2][0]) === 0 && rank(v[1][0]) >= 2) dsliteBottlenecks++;
+        const aftrNow = (v[3][0] === "OK" && v[3][3]) ? v[3][3] : ((v[4][0] === "OK" && v[4][3]) ? v[4][3] : "");
+        if (aftrNow) {
+          if (lastAftr && aftrNow !== lastAftr) {
+            events.push({ start: t, end: t, name: "AFTR-Endpunkt", s: "AFTR-Wechsel: " + lastAftr + " → " + aftrNow, kind: "aftr", n: 1 });
+          }
+          lastAftr = aftrNow;
+        }
+      }
+
+      const v4Lat = computeLatencyStats(perTarget[1].rtts);
+      const v4Pct = (100 * perTarget[1].ok) / perTarget[1].measurable;
+      $("kpi-v4-val").textContent = fmtPct.format(v4Pct) + " %";
+      $("kpi-v4-val").style.color = v4Pct >= 99.5 ? okColor : v4Pct >= 95 ? warnColor : errColor;
+      $("kpi-v4-sub").textContent = "Ø " + fmtNum1.format(v4Lat.avg) + " · P95 " + fmtNum1.format(v4Lat.p95) + " · Max " + fmtNum1.format(v4Lat.max) + " ms";
+
+      const v6Lat = computeLatencyStats(perTarget[2].rtts);
+      const v6Pct = (100 * perTarget[2].ok) / perTarget[2].measurable;
+      $("kpi-v6-val").textContent = fmtPct.format(v6Pct) + " %";
+      $("kpi-v6-val").style.color = okColor;
+      $("kpi-v6-sub").textContent = "Ø " + fmtNum1.format(v6Lat.avg) + " · P95 " + fmtNum1.format(v6Lat.p95) + " · Max " + fmtNum1.format(v6Lat.max) + " ms";
+
+      $("kpi-ds-val").textContent = dsliteBottlenecks + " Proben";
+      $("kpi-ds-val").style.color = dsliteBottlenecks ? errColor : okColor;
+      $("kpi-ds-sub").textContent = "ca. " + formatDuration(dsliteBottlenecks * step) + " IPv4 gestört bei IPv6 OK";
+
+      const dnsPct = (100 * (perTarget[3].ok + perTarget[4].ok)) / (perTarget[3].measurable + perTarget[4].measurable);
+      $("kpi-dns-val").textContent = fmtPct.format(dnsPct) + " %";
+      $("kpi-dns-val").style.color = dnsPct >= 99.5 ? okColor : warnColor;
+      $("kpi-dns-sub").textContent = "AFTR " + lastAftr + " (1× Wechsel)";
+
+      $("tracks").replaceChildren();
+      labels.forEach((name, i) => {
+        const el = document.createElement("div");
+        el.className = "row";
+        el.innerHTML = "<div><b></b><small></small></div><canvas></canvas><div><b></b><small></small></div>";
+        $("tracks").append(el);
+        const [title, val] = el.querySelectorAll("b");
+        const [addr, sub] = el.querySelectorAll("small");
+        title.textContent = name;
+        addr.textContent = targets[i];
+        const [s, m, l, a] = lastRow[1][i];
+        val.textContent = s === "OK" ? m + " ms" : s;
+        val.style.color = s === "OK" ? okColor : rank(s) === 2 ? warnColor : errColor;
+        sub.textContent = l != null ? l + " % Paketverlust" : (a ? "AAAA · " + a : "ICMP");
+
+        const [ctx, w, h] = setupCanvas(el.querySelector("canvas"), 20, 0, 0);
+        const bins = new Int8Array(w).fill(-1);
+        let active = null;
+        for (const [t, v] of rows) {
+          const st = v[i][0], r = rank(st);
+          const x0 = Math.max(0, Math.min(w - 1, Math.floor(w * pos(t))));
+          const x1 = Math.max(0, Math.min(w, Math.max(x0 + 1, Math.ceil(w * pos(t + step)))));
+          for (let px = x0; px < x1; px++) if (r > bins[px]) bins[px] = r;
+          if (!r) { active = null; continue; }
+          if (!active || active.s !== st || (t - active.end) > step * 1.6) {
+            active = { start: t, end: t, s: st, name, kind: r === 2 ? "loss" : "fail", n: 0 };
+            events.push(active);
+          }
+          active.end = t;
+          active.n++;
+        }
+        for (let px = 0; px < w; px++) {
+          if (bins[px] >= 0) { ctx.fillStyle = COLORS[bins[px]]; ctx.fillRect(px, 0, 1.1, h); }
+        }
+      });
+
+      events.sort((a, b) => b.end - a.end);
+      allEvents = events;
+      renderEventsTable();
+
+      latestReportText =
+        "Leitungsmonitor Demo-Störungsbericht (O₂ Kabel / DS-Lite)\n" +
+        "Zeitraum: " + stamp(start) + " bis " + stamp(now) + "\n" +
+        "- Internet IPv4 (DS-Lite): " + fmtPct.format(v4Pct) + " % OK | P95 " + fmtNum1.format(v4Lat.p95) + " ms\n" +
+        "- Internet IPv6 (Nativ):   " + fmtPct.format(v6Pct) + " % OK | P95 " + fmtNum1.format(v6Lat.p95) + " ms\n" +
+        "- Reine DS-Lite-Engpässe (FRITZ!Box & IPv6 OK): " + dsliteBottlenecks + " Proben (~" + formatDuration(dsliteBottlenecks * step) + ")";
+
+      const activeSeries = showDns ? [1, 2, 3, 4] : [1, 2];
+      const [ctx, w] = setupCanvas($("chart"), 190, 38, 2);
+      const plotW = Math.max(1, Math.floor(w - 40));
+      const xOf = t => 38 + pos(t) * plotW;
+      let maxMs = 16;
+      for (const [, v] of rows) for (const idx of activeSeries) if (v[idx][1] != null && v[idx][1] > maxMs) maxMs = v[idx][1];
+      const scale = Math.ceil(maxMs / 20) * 20;
+
+      ctx.font = "11px system-ui, -apple-system, sans-serif";
+      for (let i = 0; i <= 4; i++) {
+        ctx.fillStyle = axisColor;
+        ctx.fillText(String(scale - (i * scale) / 4), 0, 12 + i * 37);
+        ctx.fillStyle = gridColor;
+        ctx.fillRect(38, 8 + i * 37, w - 38, 1);
+      }
+      ctx.fillStyle = axisColor;
+      const ticks = w < 500 ? 3 : 6;
+      for (let i = 0; i <= ticks; i++) {
+        ctx.textAlign = i === ticks ? "right" : i === 0 ? "left" : "center";
+        const d = new Date((start + (hours * 3600 * i) / ticks) * 1000);
+        ctx.fillText(hours > 24 ? fmtDate.format(d) : fmtTime.format(d), 38 + (plotW * i) / ticks, 182);
+      }
+      const yOf = ms => 156 - (148 * ms) / scale;
+      for (const idx of activeSeries) {
+        ctx.strokeStyle = SERIES_COLORS[idx];
+        ctx.lineWidth = idx >= 3 ? 1.5 : 2;
+        ctx.beginPath();
+        let prevT = 0;
+        for (const [t, v] of rows) {
+          const ms = v[idx][1];
+          if (ms == null) { prevT = 0; continue; }
+          if ((t - prevT) > step * 1.6) ctx.moveTo(xOf(t) - 0.5, yOf(ms));
+          ctx.lineTo(xOf(t), yOf(ms));
+          prevT = t;
+        }
+        ctx.stroke();
+      }
+    }
+
+    function reloadDemo() {
+      data = buildSimulatedData(hours);
+      draw();
+    }
+
+    document.querySelectorAll(".range-btn").forEach(btn => {
+      btn.onclick = () => {
+        hours = +btn.value;
+        document.querySelectorAll(".range-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        reloadDemo();
+      };
+    });
+    $("dns-toggle").onclick = () => {
+      showDns = !showDns;
+      $("dns-toggle").setAttribute("aria-pressed", String(showDns));
+      $("dns-legend-1").hidden = !showDns;
+      $("dns-legend-2").hidden = !showDns;
+      draw();
+    };
+    $("filter-target").onchange = renderEventsTable;
+    $("filter-kind").onchange = renderEventsTable;
+    $("report-btn").onclick = async () => {
+      try { await navigator.clipboard.writeText(latestReportText); $("report-btn").textContent = "✓ Bericht kopiert"; }
+      catch (_e) { $("report-btn").textContent = "Kopiert"; }
+      setTimeout(() => { $("report-btn").textContent = "📋 Störungsbericht"; }, 2000);
+    };
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(draw);
+    });
+    reloadDemo();
+  </script>
+</body>
+</html>

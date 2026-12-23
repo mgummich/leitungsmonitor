@@ -17,6 +17,9 @@ Design philosophy:
 - `Dockerfile`, `compose.yaml`, `compose.host.yaml` — Hardened non-root (`UID/GID 10001`) container image (`python:3.15-slim-trixie` + `iputils-ping` + `bind9-dnsutils`), IPv6 bridge Compose stack, and Linux localhost-bound `network_mode: host` fallback stack.
 - `start.sh` — Ubuntu/Linux launcher performing IPv6 route & `accept_ra` preflight checks, automatic legacy volume UID permission migration, readiness polling, and bridge-IPv6 diagnostics.
 - `Start.command` — Double-clickable macOS zsh launcher.
+- `mkdocs.yml` & `docs/` — Comprehensive German GitHub Pages documentation site (`index.md`, `installation.md`, `diagnose.md`, `konfiguration.md`, `architektur.md`) plus interactive client-side dashboard preview (`docs/assets/demo.html`).
+- `.github/workflows/ci.yml` & `.github/workflows/pages.yml` — Automated CI checks and GitHub Pages deployment via MkDocs Material.
+- `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` — MIT license, personal-use project boundaries, and security disclosure policy.
 
 ## Data Model & Invariants (Keep Backward-Compatible!)
 

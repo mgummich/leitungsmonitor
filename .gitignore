@@ -4,8 +4,9 @@
 *.db-shm
 *.db-journal
 
-# Exported CSV reports
+# Exported CSV reports & local MkDocs build output
 messungen*.csv
+site/
 
 # Python caches & virtual environments
 __pycache__/
