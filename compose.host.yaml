@@ -1,0 +1,46 @@
+# Linux host-network Compose configuration (fallback for older Docker setups without IPv6 NAT66).
+# Uses the Ubuntu/Linux host's native IPv6 stack directly while binding HTTP strictly to 127.0.0.1.
+# Usage: docker compose -f compose.host.yaml up -d --build   (or: ./start.sh --host-net)
+services:
+  monitor:
+    build: .
+    init: true
+    user: "10001:10001"
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - messdaten:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=16m
+    environment:
+      BIND: "127.0.0.1"
+      PORT: "8787"
+      ROUTER: "10.10.10.1"
+      PING4: "1.1.1.1"
+      PING6: "2606:4700:4700::1111"
+      AFTR: "b-vulk.bsr.telefonica.de"
+      DNS1: "2a01:c30::531"
+      DNS2: "2a01:c30::530"
+      INTERVAL: "15"
+      DAYS: "30"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  messdaten:

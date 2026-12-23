@@ -1,0 +1,20 @@
+# Local SQLite databases & WAL files
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Exported CSV reports
+messungen*.csv
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS metadata
+.DS_Store
